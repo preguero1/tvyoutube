@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi TV 🎬</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 30px 16px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e2a44 0%, #0b1220 70%);
+      color: #e8ecf5;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 12px rgba(120, 160, 255, 0.5);
+    }
+
+    /* ---------- TELEVISIÓN ---------- */
+    .tv {
+      position: relative;
+      width: min(720px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Antenas */
+    .antenas {
+      position: relative;
+      width: 160px;
+      height: 70px;
+    }
+    .antena {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 4px;
+      height: 80px;
+      background: linear-gradient(#c9ced8, #6b7280);
+      border-radius: 2px;
+      transform-origin: bottom center;
+    }
+    .antena::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: -4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #e05260;
+    }
+    .antena.izq { transform: rotate(-35deg); }
+    .antena.der { transform: rotate(35deg); }
+
+    /* Marco */
+    .marco {
+      width: 100%;
+      display: flex;
+      gap: 18px;
+      padding: 22px;
+      background: linear-gradient(145deg, #8a3b2c, #5c241a);
+      border-radius: 28px;
+      border: 4px solid #3d160f;
+      box-shadow:
+        inset 0 4px 10px rgba(255, 255, 255, 0.15),
+        0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Pantalla */
+    .pantalla {
+      position: relative;
+      flex: 1;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 6px solid #1a1a1a;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
+    }
+    .pantalla #player,
+    .pantalla iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Capa de "apagado" / ruido cuando está parado */
+    .apagada {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050505;
+      color: #6b7280;
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+    .apagada.oculta { opacity: 0; }
+
+    /* Reflejo de cristal */
+    .pantalla::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    /* Panel lateral (altavoz + diales + LED) */
+    .panel {
+      width: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .dial {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f2f2f2, #8b8b8b);
+      border: 3px solid #2b2b2b;
+      position: relative;
+    }
+    .dial::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 3px;
+      height: 14px;
+      background: #2b2b2b;
+      transform: translateX(-50%);
+    }
+    .altavoz {
+      width: 60px;
+      height: 70px;
+      border-radius: 10px;
+      background: repeating-linear-gradient(
+        to bottom, #2b120c 0 4px, #4a1f15 4px 8px
+      );
+    }
+    .led {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #3b0d0d;
+      box-shadow: inset 0 0 3px #000;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .led.encendido {
+      background: #3cff7a;
+      box-shadow: 0 0 10px #3cff7a;
+    }
+
+    /* Patas / base */
+    .base {
+      display: flex;
+      justify-content: space-between;
+      width: 70%;
+    }
+    .pata {
+      width: 18px;
+      height: 50px;
+      background: linear-gradient(#3d160f, #1c0a06);
+      border-radius: 0 0 6px 6px;
+    }
+    .pata.izq { transform: skewX(12deg); }
+    .pata.der { transform: skewX(-12deg); }
+
+    /* ---------- CONTROLES ---------- */
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .controles button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: #334155;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    }
+    .controles button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+    .controles button:active { transform: translateY(0); }
+    .controles button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    #btnPlay  { background: #2563eb; }
+    #btnPausa { background: #d97706; }
+    #btnMute  { background: #7c3aed; }
+    #btnStop  { background: #dc2626; }
+
+    .volumen {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+    }
+    .volumen input { width: 180px; accent-color: #7c3aed; }
+
+    .estado {
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    /* Cambiar de canal (vídeo) */
+    .canal {
+      display: flex;
+      gap: 8px;
+      width: min(520px, 100%);
+    }
+    .canal input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e8ecf5;
+    }
+    .canal button {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #0d9488;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .panel { display: none; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mi TV 🎬</h1>
+
+  <!-- 2. La televisión: antenas, marco, pantalla, panel y patas -->
+  <div class="tv">
+    <div class="antenas">
+      <span class="antena izq"></span>
+      <span class="antena der"></span>
+    </div>
+
+    <div class="marco">
+      <div class="pantalla">
+        <!-- 1. Aquí la API de YouTube inserta el iframe -->
+        <div id="player"></div>
+        <div class="apagada" id="capaApagada">SIN SEÑAL</div>
+      </div>
+
+      <div class="panel">
+        <div class="dial"></div>
+        <div class="dial"></div>
+        <div class="altavoz"></div>
+        <div class="led" id="led"></div>
+      </div>
+    </div>
+
+    <div class="base">
+      <span class="pata izq"></span>
+      <span class="pata der"></span>
+    </div>
+  </div>
+
+  <!-- 3. Controles personalizados -->
+  <div class="controles">
+    <button id="btnPlay"  disabled>▶ Play</button>
+    <button id="btnPausa" disabled>⏸ Pausa</button>
+    <button id="btnMute"  disabled>🔇 Mute</button>
+    <button id="btnStop"  disabled>⏹ Stop</button>
+  </div>
+
+  <div class="volumen">
+    🔈 <input type="range" id="volumen" min="0" max="100" value="70" disabled> 🔊
+  </div>
+
+  <div class="canal">
+    <input type="text" id="urlVideo" placeholder="Pega aquí un enlace de YouTube para cambiar de canal">
+    <button id="btnCanal">📺 Cambiar</button>
+  </div>
+
+  <p class="estado" id="estado">Cargando reproductor...</p>
+
+  <!-- 4. JavaScript: API de iframes de YouTube -->
+  <script>
+    // ID del vídeo inicial (lo que va después de "v=" en la URL de YouTube)
+    const VIDEO_ID = "M7lc1UVf-VE";
+
+    let player;
+
+    const btnPlay   = document.getElementById("btnPlay");
+    const btnPausa  = document.getElementById("btnPausa");
+    const btnMute   = document.getElementById("btnMute");
+    const btnStop   = document.getElementById("btnStop");
+    const volumen   = document.getElementById("volumen");
+    const estado    = document.getElementById("estado");
+    const led       = document.getElementById("led");
+    const capa      = document.getElementById("capaApagada");
+    const urlVideo  = document.getElementById("urlVideo");
+    const btnCanal  = document.getElementById("btnCanal");
+
+    // Cargar el script de la API de iframes de YouTube
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    // La API llama automáticamente a esta función cuando está lista
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("player", {
+        videoId: VIDEO_ID,
+        playerVars: {
+          controls: 0,        // ocultamos los controles de YouTube
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1,
+          origin: window.location.origin
+        },
+        events: {
+          onReady: onPlayerReady,
+          onStateChange: onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady() {
+      [btnPlay, btnPausa, btnMute, btnStop, volumen].forEach(el => el.disabled = false);
+      player.setVolume(volumen.value);
+      estado.textContent = "Listo. Pulsa ▶ Play";
+    }
+
+    // Actualiza el LED, la capa "sin señal" y el texto de estado
+    function onPlayerStateChange(event) {
+      switch (event.data) {
+        case YT.PlayerState.PLAYING:
+          led.classList.add("encendido");
+          capa.classList.add("oculta");
+          estado.textContent = "Reproduciendo ▶";
+          break;
+        case YT.PlayerState.PAUSED:
+          estado.textContent = "En pausa ⏸";
+          break;
+        case YT.PlayerState.ENDED:
+          led.classList.remove("encendido");
+          estado.textContent = "Vídeo terminado";
+          break;
+        case YT.PlayerState.BUFFERING:
+          estado.textContent = "Cargando...";
+          break;
+      }
+    }
+
+    // ---------- Conectar botones con la API ----------
+    btnPlay.addEventListener("click", () => player.playVideo());
+
+    btnPausa.addEventListener("click", () => player.pauseVideo());
+
+    btnMute.addEventListener("click", () => {
+      if (player.isMuted()) {
+        player.unMute();
+        btnMute.textContent = "🔇 Mute";
+      } else {
+        player.mute();
+        btnMute.textContent = "🔊 Unmute";
+      }
+    });
+
+    btnStop.addEventListener("click", () => {
+      player.stopVideo();
+      player.seekTo(0, false);
+      led.classList.remove("encendido");
+      capa.classList.remove("oculta");
+      estado.textContent = "Detenido ⏹";
+    });
+
+    volumen.addEventListener("input", () => {
+      player.setVolume(volumen.value);
+      if (player.isMuted() && volumen.value > 0) {
+        player.unMute();
+        btnMute.textContent = "🔇 Mute";
+      }
+    });
+
+    // ---------- Extra: cambiar de canal con un enlace ----------
+    function extraerId(texto) {
+      const patron = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/;
+      const coincidencia = texto.match(patron);
+      if (coincidencia) return coincidencia[1];
+      return /^[\w-]{11}$/.test(texto.trim()) ? texto.trim() : null;
+    }
+
+    btnCanal.addEventListener("click", () => {
+      const id = extraerId(urlVideo.value);
+      if (!id) {
+        estado.textContent = "Enlace no válido 😕";
+        return;
+      }
+      if (!player || !player.loadVideoById) return;
+      player.loadVideoById(id);
+      urlVideo.value = "";
+    });
+
+    urlVideo.addEventListener("keydown", e => {
+      if (e.key === "Enter") btnCanal.click();
+    });
+  </script>
+</body>
+</html>
